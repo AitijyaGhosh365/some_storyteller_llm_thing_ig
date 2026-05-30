@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink: #0d0b0a;
+  --ink2: #1a1612;
+  --ink3: #241f1a;
+  --ink4: #2e2822;
+  --amber: #e8a135;
+  --amber-dim: #b07820;
+  --amber-glow: rgba(232,161,53,0.12);
+  --amber-glow2: rgba(232,161,53,0.06);
+  --sage: #7db898;
+  --sage-dim: #4e8a6e;
+  --sage-glow: rgba(125,184,152,0.12);
+  --sage-glow2: rgba(125,184,152,0.06);
+  --parchment-dim: #c9b894;
+  --text: #e8dcc8;
+  --text-dim: #9a8e7c;
+  --text-muted: #5a5248;
+  --border: rgba(232,161,53,0.15);
+  --border-sage: rgba(125,184,152,0.15);
+  --radius: 12px;
+}
+
+html, body { height: 100%; background: var(--ink); color: var(--text); font-family: 'Crimson Pro', Georgia, serif; font-size: 18px; line-height: 1.7; }
+
+body {
+  display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+  background-image:
+    radial-gradient(ellipse 60% 50% at 50% -10%, rgba(232,161,53,0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 60% at 80% 100%, rgba(160,80,20,0.05) 0%, transparent 60%);
+}
+
+/* HEADER */
+header {
+  flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 24px; border-bottom: 0.5px solid var(--border);
+  background: rgba(13,11,10,0.9); backdrop-filter: blur(8px); z-index: 10;
+}
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-flame { width: 26px; height: 26px; }
+.logo-flame svg { width: 100%; height: 100%; }
+.logo-title { font-family: 'Lora', serif; font-size: 20px; font-weight: 600; color: var(--amber); letter-spacing: 0.02em; }
+
+.header-controls { display: flex; align-items: center; gap: 8px; }
+.btn-icon {
+  background: none; border: 0.5px solid var(--border); border-radius: 8px;
+  color: var(--text-dim); padding: 5px 10px; font-size: 13px; font-family: 'Crimson Pro', serif;
+  cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 5px;
+}
+.btn-icon:hover { border-color: var(--amber); color: var(--amber); background: var(--amber-glow2); }
+
+/* TABS */
+.tab-bar {
+  flex-shrink: 0; display: flex; align-items: stretch;
+  border-bottom: 0.5px solid var(--border);
+  background: rgba(13,11,10,0.7);
+}
+.tab-btn {
+  flex: 1; background: none; border: none; border-bottom: 2px solid transparent;
+  color: var(--text-muted); font-family: 'Crimson Pro', serif; font-size: 15px;
+  padding: 11px 0; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 7px;
+}
+.tab-btn:hover { color: var(--text-dim); }
+.tab-btn.active-story { color: var(--amber); border-bottom-color: var(--amber); }
+.tab-btn.active-companion { color: var(--sage); border-bottom-color: var(--sage); }
+.tab-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+/* TAB PANELS */
+.tab-panel { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+.tab-panel.active { display: flex; }
+
+/* MOOD BAR */
+.mood-bar {
+  flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 9px 24px;
+  border-bottom: 0.5px solid var(--border); overflow-x: auto; scrollbar-width: none;
+  background: rgba(13,11,10,0.5);
+}
+.mood-bar::-webkit-scrollbar { display: none; }
+.mood-label { font-size: 12px; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; margin-right: 4px; }
+.mood-chip {
+  flex-shrink: 0; border: 0.5px solid var(--border); border-radius: 20px; padding: 3px 13px;
+  font-size: 13px; font-family: 'Crimson Pro', serif; color: var(--text-dim);
+  cursor: pointer; transition: all 0.2s; white-space: nowrap; background: transparent;
+}
+.mood-chip:hover { border-color: var(--amber-dim); color: var(--text); }
+.mood-chip.active { border-color: var(--amber); color: var(--amber); background: var(--amber-glow); }
+
+/* CHAT AREA */
+.chat-area {
+  flex: 1; overflow-y: auto; padding: 24px 0; scroll-behavior: smooth;
+}
+.chat-area::-webkit-scrollbar { width: 4px; }
+.chat-area::-webkit-scrollbar-track { background: transparent; }
+.chat-area::-webkit-scrollbar-thumb { background: var(--ink4); border-radius: 4px; }
+
+.chat-inner { max-width: 720px; margin: 0 auto; padding: 0 24px; display: flex; flex-direction: column; gap: 24px; }
+
+/* EMPTY STATES */
+.empty-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 38vh; gap: 14px; text-align: center;
+}
+.empty-icon { font-size: 44px; opacity: 0.6; animation: flicker 3s ease-in-out infinite; }
+@keyframes flicker { 0%,100% { opacity:0.6;transform:scale(1);} 50% {opacity:0.8;transform:scale(1.05);} }
+.empty-state h2 { font-family: 'Lora', serif; font-size: 24px; font-weight: 400; color: var(--text); }
+.empty-state p { font-size: 16px; color: var(--text-dim); max-width: 360px; font-style: italic; }
+
+/* USER BUBBLE */
+.msg-user { display: flex; justify-content: flex-end; animation: fadeUp 0.3s ease; }
+.msg-user .bubble {
+  background: var(--ink3); border: 0.5px solid rgba(232,161,53,0.18);
+  border-radius: 16px 4px 16px 16px; padding: 11px 16px;
+  max-width: 70%; font-size: 16px; color: var(--parchment-dim); font-style: italic;
+}
+.companion-panel .msg-user .bubble { border-color: rgba(125,184,152,0.18); }
+
+/* VOICE BUBBLE — shown when user sends a voice message */
+.voice-bubble {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 14px; color: var(--text-muted); font-style: normal;
+}
+.voice-bubble svg { width: 14px; height: 14px; fill: currentColor; flex-shrink: 0; opacity: 0.7; }
+
+/* AI MESSAGE — STORY */
+.msg-story { display: flex; flex-direction: column; gap: 12px; animation: fadeUp 0.5s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+.story-text {
+  font-size: 19px; line-height: 1.85; color: var(--text); font-weight: 300;
+  border-left: 2px solid var(--amber-dim); padding-left: 20px;
+}
+.story-divider {
+  display: flex; align-items: center; gap: 10px; color: var(--text-muted); font-size: 13px;
+}
+.story-divider::before,.story-divider::after { content:''; flex:1; height:0.5px; background:var(--border); }
+
+/* AI MESSAGE — COMPANION */
+.msg-companion { display: flex; flex-direction: column; gap: 10px; animation: fadeUp 0.4s ease; }
+.companion-row { display: flex; align-items: flex-start; gap: 12px; }
+.companion-avatar {
+  width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+  background: var(--sage-glow); border: 0.5px solid var(--border-sage);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; margin-top: 2px;
+}
+.companion-text {
+  flex: 1; font-size: 17px; line-height: 1.8; color: var(--text);
+  background: var(--ink2); border: 0.5px solid var(--border-sage);
+  border-radius: 4px 16px 16px 16px; padding: 12px 18px;
+}
+
+/* AUDIO PLAYER */
+.audio-player {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--ink2); border: 0.5px solid var(--border);
+  border-radius: 40px; padding: 7px 14px; width: fit-content;
+}
+.companion-panel .audio-player { border-color: var(--border-sage); }
+
+.play-btn {
+  width: 34px; height: 34px; border-radius: 50%; background: var(--amber); border: none;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all 0.2s; color: var(--ink);
+}
+.companion-panel .play-btn { background: var(--sage); }
+.play-btn:hover { filter: brightness(1.15); transform: scale(1.05); }
+.play-btn:active { transform: scale(0.97); }
+.play-btn svg { width: 13px; height: 13px; fill: currentColor; }
+
+.progress-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 130px; }
+.progress-track { height: 3px; background: var(--ink4); border-radius: 3px; cursor: pointer; }
+.progress-fill { height: 100%; background: var(--amber); border-radius: 3px; width: 0%; transition: width 0.1s linear; pointer-events: none; }
+.companion-panel .progress-fill { background: var(--sage); }
+.progress-times { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); font-family: monospace; }
+
+.audio-speed {
+  font-size: 12px; color: var(--text-muted); border: 0.5px solid var(--border);
+  border-radius: 12px; padding: 2px 8px; cursor: pointer; transition: all 0.2s;
+  white-space: nowrap; background: transparent; font-family: 'Crimson Pro', serif;
+}
+.audio-speed:hover { border-color: var(--amber); color: var(--amber); }
+.companion-panel .audio-speed:hover { border-color: var(--sage); color: var(--sage); }
+
+/* INPUT AREA */
+.input-area {
+  flex-shrink: 0; padding: 14px 24px 18px;
+  border-top: 0.5px solid var(--border);
+  background: rgba(13,11,10,0.92); backdrop-filter: blur(8px);
+}
+.companion-panel .input-area { border-top-color: var(--border-sage); }
+
+.input-inner { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 9px; }
+.input-row { display: flex; gap: 10px; align-items: flex-end; }
+
+.story-input {
+  flex: 1; background: var(--ink2); border: 0.5px solid var(--border); border-radius: 14px;
+  padding: 11px 15px; color: var(--text); font-family: 'Crimson Pro', serif; font-size: 17px;
+  line-height: 1.5; resize: none; min-height: 50px; max-height: 130px; outline: none; transition: border-color 0.2s;
+}
+.story-input::placeholder { color: var(--text-muted); font-style: italic; }
+.story-input:focus { border-color: var(--amber-dim); }
+.companion-panel .story-input:focus { border-color: var(--sage-dim); }
+
+/* MIC BUTTON */
+.mic-btn {
+  width: 50px; height: 50px; border-radius: 14px; background: var(--ink3);
+  border: 0.5px solid var(--border); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-dim); flex-shrink: 0; transition: all 0.2s;
+  position: relative; overflow: hidden;
+}
+.mic-btn:hover { border-color: var(--amber-dim); color: var(--amber); }
+.mic-btn.recording {
+  border-color: #e05555; color: #e05555; background: rgba(224,85,85,0.1);
+  animation: mic-pulse 1s ease-in-out infinite;
+}
+.companion-panel .mic-btn:hover { border-color: var(--sage-dim); color: var(--sage); }
+.mic-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+@keyframes mic-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(224,85,85,0.3); } 50% { box-shadow: 0 0 0 8px rgba(224,85,85,0); } }
+
+/* Recording indicator in textarea */
+.story-input.recording-active {
+  border-color: #e05555 !important;
+  background: rgba(224,85,85,0.04) !important;
+}
+
+.send-btn {
+  width: 50px; height: 50px; border-radius: 14px; background: var(--amber); border: none;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  color: var(--ink); flex-shrink: 0; transition: all 0.2s;
+}
+.send-btn:hover { filter: brightness(1.1); }
+.send-btn:active { transform: scale(0.96); }
+.send-btn:disabled { background: var(--ink4); color: var(--text-muted); cursor: not-allowed; transform: none; }
+.send-btn svg { width: 19px; height: 19px; fill: currentColor; }
+.companion-panel .send-btn { background: var(--sage); }
+
+.input-meta { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text-muted); }
+.voice-select, .speed-select {
+  background: transparent; border: 0.5px solid var(--border); border-radius: 8px;
+  color: var(--text-dim); font-size: 13px; font-family: 'Crimson Pro', serif;
+  padding: 3px 8px; cursor: pointer; outline: none; transition: border-color 0.2s;
+}
+.voice-select:hover, .speed-select:hover { border-color: var(--amber-dim); color: var(--text); }
+.voice-select option, .speed-select option { background: var(--ink2); color: var(--text); }
+
+/* LOADING */
+.loading-msg { display: flex; align-items: center; gap: 12px; color: var(--text-dim); font-style: italic; font-size: 15px; padding-left: 4px; }
+.dots { display: flex; gap: 5px; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber-dim); animation: pulse 1.4s ease-in-out infinite; }
+.companion-panel .dot { background: var(--sage-dim); }
+.dot:nth-child(2) { animation-delay: 0.2s; }
+.dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes pulse { 0%,80%,100%{opacity:0.3;transform:scale(0.9);} 40%{opacity:1;transform:scale(1);} }
+
+/* FEELING CHIPS */
+.feeling-bar {
+  flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 9px 24px;
+  border-bottom: 0.5px solid var(--border-sage); overflow-x: auto; scrollbar-width: none;
+  background: rgba(13,11,10,0.5);
+}
+.feeling-bar::-webkit-scrollbar { display: none; }
+.feeling-chip {
+  flex-shrink: 0; border: 0.5px solid var(--border-sage); border-radius: 20px; padding: 3px 13px;
+  font-size: 13px; font-family: 'Crimson Pro', serif; color: var(--text-dim);
+  cursor: pointer; transition: all 0.2s; white-space: nowrap; background: transparent;
+}
+.feeling-chip:hover { border-color: var(--sage-dim); color: var(--text); }
+.feeling-chip.active { border-color: var(--sage); color: var(--sage); background: var(--sage-glow); }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--ink3); border: 0.5px solid var(--border); border-radius: 10px;
+  padding: 7px 16px; font-size: 14px; color: var(--text-dim); opacity: 0;
+  pointer-events: none; transition: all 0.3s; z-index: 100; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* SETTINGS PANEL */
+.settings-panel {
+  position: fixed; top: 56px; right: 16px; background: var(--ink2);
+  border: 0.5px solid var(--border); border-radius: var(--radius); padding: 16px;
+  width: 240px; z-index: 20; display: none; flex-direction: column; gap: 12px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+}
+.settings-panel.open { display: flex; }
+.settings-panel h3 { font-family: 'Lora', serif; font-size: 15px; font-weight: 400; color: var(--amber); }
+.settings-row { display: flex; flex-direction: column; gap: 4px; }
+.settings-row label { font-size: 12px; color: var(--text-muted); letter-spacing: 0.05em; text-transform: uppercase; }
+.full-select, .api-input {
+  width: 100%; background: var(--ink3); border: 0.5px solid var(--border); border-radius: 8px;
+  color: var(--text-dim); font-size: 13px; font-family: 'Crimson Pro', serif; padding: 6px 10px; outline: none;
+}
+.full-select option { background: var(--ink2); }
+.api-input { font-family: monospace; }
+.api-input:focus { border-color: var(--amber-dim); }
+.btn-danger {
+  background: none; border: 0.5px solid rgba(180,60,60,0.3); border-radius: 8px;
+  color: #c07070; font-size: 13px; font-family: 'Crimson Pro', serif;
+  padding: 6px 12px; cursor: pointer; transition: all 0.2s; text-align: left;
+}
+.btn-danger:hover { border-color: #c07070; background: rgba(180,60,60,0.1); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-flame">
+      <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 3C14 3 8 9 8 15C8 18.31 10.69 21 14 21C17.31 21 20 18.31 20 15C20 9 14 3 14 3Z" fill="#e8a135" opacity="0.9"/>
+        <path d="M14 10C14 10 10 14 10 16.5C10 18.43 11.79 20 14 20C16.21 20 18 18.43 18 16.5C18 14 14 10 14 10Z" fill="#f5d090" opacity="0.8"/>
+      </svg>
+    </div>
+    <span class="logo-title">Fable</span>
+  </div>
+  <div class="header-controls">
+    <button class="btn-icon" id="clearBtn">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15A9 9 0 1 0 5.63 5.63L1 10"/></svg>
+      New
+    </button>
+    <button class="btn-icon" id="settingsBtn">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </button>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tab-bar">
+  <button class="tab-btn active-story" id="tabStory" onclick="switchTab('story')">
+    <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    Story
+  </button>
+  <button class="tab-btn" id="tabCompanion" onclick="switchTab('companion')">
+    <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    Companion
+  </button>
+</div>
+
+<!-- ══ STORY PANEL ══ -->
+<div class="tab-panel active" id="storyPanel">
+  <div class="mood-bar">
+    <span class="mood-label">Mood</span>
+    <button class="mood-chip active" data-mood="adventure">⚔️ Adventure</button>
+    <button class="mood-chip" data-mood="fantasy">✨ Fantasy</button>
+    <button class="mood-chip" data-mood="horror">🕯️ Horror</button>
+    <button class="mood-chip" data-mood="comedy">😄 Comedy</button>
+    <button class="mood-chip" data-mood="sci-fi">🚀 Sci-Fi</button>
+    <button class="mood-chip" data-mood="bedtime">🌙 Bedtime</button>
+  </div>
+  <main class="chat-area" id="storyChatArea">
+    <div class="chat-inner" id="storyChatInner">
+      <div class="empty-state" id="storyEmpty">
+        <div class="empty-icon">🔥</div>
+        <h2>Begin your story</h2>
+        <p>Type a sentence, a scene, or a simple idea — and watch it come alive.</p>
+      </div>
+    </div>
+  </main>
+  <div class="input-area">
+    <div class="input-inner">
+      <div class="input-row">
+        <textarea class="story-input" id="storyInput" placeholder="What happens next…" rows="1"></textarea>
+        <button class="mic-btn" id="storyMicBtn" title="Hold to record voice input">
+          <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+        </button>
+        <button class="send-btn" id="storySendBtn">
+          <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+        </button>
+      </div>
+      <div class="input-meta">
+        <span>Voice:</span>
+        <select class="voice-select" id="storyVoice">
+          <option value="en-US-GuyNeural">Guy (US)</option>
+          <option value="en-US-JennyNeural">Jenny (US)</option>
+          <option value="en-GB-RyanNeural">Ryan (UK)</option>
+          <option value="en-GB-SoniaNeural">Sonia (UK)</option>
+          <option value="en-AU-NatashaNeural">Natasha (AU)</option>
+          <option value="en-IN-NeerjaNeural">Neerja (IN)</option>
+        </select>
+        <span>Speed:</span>
+        <select class="speed-select" id="storySpeed">
+          <option value="-25%">0.75×</option>
+          <option value="-10%">0.9×</option>
+          <option value="+0%" selected>1×</option>
+          <option value="+15%">1.15×</option>
+          <option value="+25%">1.25×</option>
+          <option value="+50%">1.5×</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ COMPANION PANEL ══ -->
+<div class="tab-panel companion-panel" id="companionPanel">
+  <div class="feeling-bar">
+    <span class="mood-label">How are you feeling?</span>
+    <button class="feeling-chip active" data-feeling="open">💬 Just talking</button>
+    <button class="feeling-chip" data-feeling="anxious">😰 Anxious</button>
+    <button class="feeling-chip" data-feeling="sad">💙 Sad</button>
+    <button class="feeling-chip" data-feeling="lonely">🫂 Lonely</button>
+    <button class="feeling-chip" data-feeling="overwhelmed">😮‍💨 Overwhelmed</button>
+    <button class="feeling-chip" data-feeling="angry">🔥 Frustrated</button>
+    <button class="feeling-chip" data-feeling="lost">🌫️ Lost</button>
+  </div>
+  <main class="chat-area" id="companionChatArea">
+    <div class="chat-inner" id="companionChatInner">
+      <div class="empty-state" id="companionEmpty">
+        <div class="empty-icon" style="animation-duration:4s;">🌿</div>
+        <h2>You're not alone</h2>
+        <p>This is a quiet, safe space. Say whatever's on your mind — I'm here to listen.</p>
+      </div>
+    </div>
+  </main>
+  <div class="input-area">
+    <div class="input-inner">
+      <div class="input-row">
+        <textarea class="story-input" id="companionInput" placeholder="Tell me what's on your mind…" rows="1"></textarea>
+        <button class="mic-btn" id="companionMicBtn" title="Hold to record voice input">
+          <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+        </button>
+        <button class="send-btn" id="companionSendBtn">
+          <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+        </button>
+      </div>
+      <div class="input-meta">
+        <span>Voice:</span>
+        <select class="voice-select" id="companionVoice">
+          <option value="en-US-JennyNeural">Jenny (US)</option>
+          <option value="en-GB-SoniaNeural">Sonia (UK)</option>
+          <option value="en-AU-NatashaNeural">Natasha (AU)</option>
+          <option value="en-IN-NeerjaNeural">Neerja (IN)</option>
+          <option value="en-US-GuyNeural">Guy (US)</option>
+          <option value="en-GB-RyanNeural">Ryan (UK)</option>
+        </select>
+        <span>Speed:</span>
+        <select class="speed-select" id="companionSpeed">
+          <option value="-25%">0.75×</option>
+          <option value="-10%">0.9×</option>
+          <option value="+0%" selected>1×</option>
+          <option value="+15%">1.15×</option>
+          <option value="+25%">1.25×</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS PANEL -->
+<div class="settings-panel" id="settingsPanel">
+  <h3>Settings</h3>
+  <div class="settings-row">
+    <label>API Base URL</label>
+    <input class="api-input" id="apiUrl" type="text" value="http://localhost:8000" placeholder="http://localhost:8000">
+  </div>
+  <button class="btn-danger" id="clearHistoryBtn">Clear all history</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API_BASE = () => document.getElementById('apiUrl').value.replace(/\/$/, '');
+let storyHistory    = [];
+let companionHistory = [];
+let currentMood    = 'adventure';
+let currentFeeling = 'open';
+let activeAudio    = null;
+let activeTab      = 'story';
+
+// Per-panel mic state — rebuilt fresh each recording
+const mic = {
+  story:     { mediaRecorder: null, chunks: [], isRecording: false },
+  companion: { mediaRecorder: null, chunks: [], isRecording: false }
+};
+
+// ── TAB ──
+function switchTab(tab) {
+  activeTab = tab;
+  document.getElementById('storyPanel').classList.toggle('active', tab === 'story');
+  document.getElementById('companionPanel').classList.toggle('active', tab === 'companion');
+  document.getElementById('tabStory').className    = 'tab-btn' + (tab === 'story'     ? ' active-story'     : '');
+  document.getElementById('tabCompanion').className = 'tab-btn' + (tab === 'companion' ? ' active-companion' : '');
+}
+
+// ── MOOD / FEELING CHIPS ──
+document.querySelectorAll('.mood-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    currentMood = chip.dataset.mood;
+  });
+});
+document.querySelectorAll('.feeling-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.feeling-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    currentFeeling = chip.dataset.feeling;
+  });
+});
+
+// ── SETTINGS ──
+const settingsBtn   = document.getElementById('settingsBtn');
+const settingsPanel = document.getElementById('settingsPanel');
+settingsBtn.addEventListener('click', e => { e.stopPropagation(); settingsPanel.classList.toggle('open'); });
+document.addEventListener('click', () => settingsPanel.classList.remove('open'));
+settingsPanel.addEventListener('click', e => e.stopPropagation());
+
+// ── CLEAR ──
+document.getElementById('clearBtn').addEventListener('click', () => {
+  if (activeTab === 'story') {
+    storyHistory = [];
+    resetMicState('story');
+    const ci = document.getElementById('storyChatInner');
+    ci.innerHTML = '';
+    ci.appendChild(document.getElementById('storyEmpty'));
+    showToast('Story cleared');
+  } else {
+    companionHistory = [];
+    resetMicState('companion');
+    const ci = document.getElementById('companionChatInner');
+    ci.innerHTML = '';
+    ci.appendChild(document.getElementById('companionEmpty'));
+    showToast('Conversation cleared');
+  }
+});
+document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+  storyHistory = []; companionHistory = [];
+  showToast('All history cleared');
+  settingsPanel.classList.remove('open');
+});
+
+// ── AUTO-RESIZE ──
+function autoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 130) + 'px'; }
+document.getElementById('storyInput').addEventListener('input',     function(){ autoResize(this); });
+document.getElementById('companionInput').addEventListener('input', function(){ autoResize(this); });
+document.getElementById('storyInput').addEventListener('keydown',     e => { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submitStory();}});
+document.getElementById('companionInput').addEventListener('keydown', e => { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submitCompanion();}});
+document.getElementById('storySendBtn').addEventListener('click',     submitStory);
+document.getElementById('companionSendBtn').addEventListener('click', submitCompanion);
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── TIME FORMAT ──
+function fmt(s) { return isNaN(s) ? '0:00' : `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`; }
+
+// ── AUDIO PLAYER ──
+function b64ToBlob(b64, type) {
+  const bin = atob(b64), buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  return new Blob([buf], { type });
+}
+
+function createAudioPlayer(base64) {
+  const blob  = b64ToBlob(base64, 'audio/mpeg');
+  const url   = URL.createObjectURL(blob);
+  const audio = new Audio(url);
+
+  const wrap     = document.createElement('div'); wrap.className = 'audio-player';
+  const playBtn  = document.createElement('button'); playBtn.className = 'play-btn';
+  playBtn.setAttribute('aria-label', 'Play'); playBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+
+  const pw    = document.createElement('div'); pw.className = 'progress-wrap';
+  const track = document.createElement('div'); track.className = 'progress-track';
+  const fill  = document.createElement('div'); fill.className = 'progress-fill';
+  track.appendChild(fill);
+  const times = document.createElement('div'); times.className = 'progress-times';
+  const cur   = document.createElement('span'); cur.textContent = '0:00';
+  const dur   = document.createElement('span'); dur.textContent = '0:00';
+  times.append(cur, dur); pw.append(track, times);
+
+  const speedBtn = document.createElement('button'); speedBtn.className = 'audio-speed'; speedBtn.textContent = '1×';
+  const speeds = [0.75, 1, 1.25, 1.5, 2]; let si = 1;
+  speedBtn.addEventListener('click', () => { si = (si+1) % speeds.length; audio.playbackRate = speeds[si]; speedBtn.textContent = speeds[si] + '×'; });
+
+  audio.addEventListener('loadedmetadata', () => dur.textContent = fmt(audio.duration));
+  audio.addEventListener('timeupdate', () => { fill.style.width = (audio.currentTime / audio.duration * 100) + '%'; cur.textContent = fmt(audio.currentTime); });
+  audio.addEventListener('ended', () => { playBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`; fill.style.width = '0%'; cur.textContent = '0:00'; });
+  track.addEventListener('click', e => { const r = track.getBoundingClientRect(); audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration; });
+
+  playBtn.addEventListener('click', () => {
+    if (activeAudio && activeAudio !== audio && !activeAudio.paused) {
+      activeAudio.pause();
+      document.querySelectorAll('.play-btn').forEach(b => { if (b._audio && b._audio !== audio) b.innerHTML = `<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`; });
+    }
+    if (audio.paused) {
+      audio.play(); activeAudio = audio;
+      playBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`;
+    } else {
+      audio.pause();
+      playBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+    }
+  });
+  playBtn._audio = audio;
+  wrap.append(playBtn, pw, speedBtn);
+  return wrap;
+}
+
+// ── SCROLL ──
+function scrollBottom(id) { setTimeout(() => { const a = document.getElementById(id); a.scrollTo({ top: a.scrollHeight, behavior: 'smooth' }); }, 50); }
+
+// ─────────────────────────────────────────
+// MIC RECORDING
+// Each click toggles start/stop. On stop,
+// blob is converted then submit is called.
+// ─────────────────────────────────────────
+
+function resetMicState(panel) {
+  const m = mic[panel];
+  if (m.mediaRecorder && m.isRecording) {
+    try { m.mediaRecorder.stop(); } catch(e) {}
+  }
+  m.mediaRecorder = null;
+  m.chunks        = [];
+  m.isRecording   = false;
+}
+
+function setupMic(panel) {
+  const micBtn = document.getElementById(panel === 'story' ? 'storyMicBtn' : 'companionMicBtn');
+  const input  = document.getElementById(panel === 'story' ? 'storyInput'  : 'companionInput');
+  const defaultPlaceholder = panel === 'story' ? 'What happens next\u2026' : 'Tell me what\u2019s on your mind\u2026';
+
+  micBtn.addEventListener('click', async () => {
+    const m = mic[panel];
+
+    if (m.isRecording) {
+      // ── STOP ──
+      m.isRecording = false;
+      micBtn.classList.remove('recording');
+      input.classList.remove('recording-active');
+      input.placeholder = defaultPlaceholder;
+
+      // stopping the recorder fires ondataavailable + onstop
+      m.mediaRecorder.stop();
+
+    } else {
+      // ── START ──
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch(err) {
+        showToast('Microphone access denied');
+        return;
+      }
+
+      const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg', 'audio/mp4']
+        .find(t => MediaRecorder.isTypeSupported(t)) || '';
+
+      m.chunks        = [];
+      m.isRecording   = true;
+      m.mediaRecorder = new MediaRecorder(stream, mime ? { mimeType: mime } : {});
+
+      m.mediaRecorder.addEventListener('dataavailable', e => {
+        if (e.data && e.data.size > 0) m.chunks.push(e.data);
+      });
+
+      m.mediaRecorder.addEventListener('stop', async () => {
+        // Always stop mic tracks
+        stream.getTracks().forEach(t => t.stop());
+
+        if (m.chunks.length === 0) {
+          showToast('No audio recorded');
+          input.placeholder = defaultPlaceholder;
+          return;
+        }
+
+        const effectiveMime = mime || 'audio/webm';
+        const blob = new Blob(m.chunks, { type: effectiveMime });
+
+        // Convert blob to base64 via Promise (not FileReader callback)
+        const ab64 = await new Promise((resolve, reject) => {
+          const fr = new FileReader();
+          fr.onload  = () => resolve(fr.result.split(',')[1]);
+          fr.onerror = reject;
+          fr.readAsDataURL(blob);
+        });
+
+        // Now call submit directly with the audio data
+        if (panel === 'story') {
+          submitStory(ab64, effectiveMime);
+        } else {
+          submitCompanion(ab64, effectiveMime);
+        }
+      });
+
+      m.mediaRecorder.start();
+      micBtn.classList.add('recording');
+      input.classList.add('recording-active');
+      input.placeholder = '🔴 Recording\u2026 click mic to stop & send';
+      showToast('Recording \u2014 click mic to stop & send');
+    }
+  });
+}
+
+setupMic('story');
+setupMic('companion');
+
+// ─────────────────────────────────────────
+// STORY
+// ─────────────────────────────────────────
+
+function storyAppendUser(text, isVoice) {
+  const ci = document.getElementById('storyChatInner');
+  document.getElementById('storyEmpty')?.remove();
+  const row = document.createElement('div'); row.className = 'msg-user';
+  const b   = document.createElement('div'); b.className   = 'bubble';
+  if (isVoice && !text) {
+    b.innerHTML = `<span class="voice-bubble"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M19 10v2a7 7 0 0 1-14 0v-2"/><line stroke="currentColor" stroke-width="2" x1="12" y1="19" x2="12" y2="23"/><line stroke="currentColor" stroke-width="2" x1="8" y1="23" x2="16" y2="23"/></svg> Voice message</span>`;
+  } else {
+    b.textContent = `"${text}"`;
+  }
+  row.appendChild(b); ci.appendChild(row); scrollBottom('storyChatArea');
+}
+
+function storyAppendLoading() {
+  document.getElementById('storyLoading')?.remove();
+  const ci = document.getElementById('storyChatInner');
+  const d  = document.createElement('div'); d.className = 'loading-msg'; d.id = 'storyLoading';
+  d.innerHTML = `<div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span>Weaving the tale\u2026</span>`;
+  ci.appendChild(d); scrollBottom('storyChatArea');
+}
+
+function storyAppendResponse(text, audioB64) {
+  document.getElementById('storyLoading')?.remove();
+  const ci  = document.getElementById('storyChatInner');
+  const msg = document.createElement('div'); msg.className = 'msg-story';
+  if (ci.querySelector('.msg-story')) {
+    const div = document.createElement('div'); div.className = 'story-divider';
+    div.innerHTML = `<span>\u2736 continued \u2736</span>`; msg.appendChild(div);
+  }
+  const st = document.createElement('div'); st.className = 'story-text'; st.textContent = text;
+  msg.appendChild(st);
+  if (audioB64) msg.appendChild(createAudioPlayer(audioB64));
+  ci.appendChild(msg); scrollBottom('storyChatArea');
+}
+
+// audioB64arg / mimeArg are passed directly from mic (never null when from mic)
+async function submitStory(audioB64arg, mimeArg) {
+  const input    = document.getElementById('storyInput');
+  const text     = input.value.trim();
+  const audioB64 = audioB64arg || null;
+  const hasAudio = !!audioB64;
+
+  if (!text && !hasAudio) return;
+
+  const voice = document.getElementById('storyVoice').value;
+  const speed = document.getElementById('storySpeed').value;
+
+  storyAppendUser(text, hasAudio);
+  input.value = ''; input.style.height = 'auto';
+  input.placeholder = 'What happens next\u2026';
+  input.style.borderColor = '';
+
+  document.getElementById('storySendBtn').disabled = true;
+  storyAppendLoading();
+
+  try {
+    const res = await fetch(`${API_BASE()}/story`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text:        text || '(voice message)',
+        history:     storyHistory.slice(),
+        voice, speed,
+        mood:        currentMood,
+        audio_input: audioB64,
+        audio_mime:  mimeArg || 'audio/webm'
+      })
+    });
+    if (!res.ok) throw new Error(`Server ${res.status}`);
+    const data = await res.json();
+    storyHistory.push(`User: ${text || '[voice]'}`, `Story: ${data.story}`);
+    storyAppendResponse(data.story, data.audio);
+  } catch(err) {
+    document.getElementById('storyLoading')?.remove();
+    showToast('Error: ' + err.message);
+  } finally {
+    document.getElementById('storySendBtn').disabled = false;
+    input.focus();
+  }
+}
+
+// ─────────────────────────────────────────
+// COMPANION
+// ─────────────────────────────────────────
+
+function companionAppendUser(text, isVoice) {
+  const ci = document.getElementById('companionChatInner');
+  document.getElementById('companionEmpty')?.remove();
+  const row = document.createElement('div'); row.className = 'msg-user';
+  const b   = document.createElement('div'); b.className   = 'bubble';
+  if (isVoice && !text) {
+    b.innerHTML = `<span class="voice-bubble"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M19 10v2a7 7 0 0 1-14 0v-2"/><line stroke="currentColor" stroke-width="2" x1="12" y1="19" x2="12" y2="23"/><line stroke="currentColor" stroke-width="2" x1="8" y1="23" x2="16" y2="23"/></svg> Voice message</span>`;
+  } else {
+    b.textContent = text;
+  }
+  row.appendChild(b); ci.appendChild(row); scrollBottom('companionChatArea');
+}
+
+function companionAppendLoading() {
+  document.getElementById('companionLoading')?.remove();
+  const ci = document.getElementById('companionChatInner');
+  const d  = document.createElement('div'); d.className = 'loading-msg'; d.id = 'companionLoading';
+  d.innerHTML = `<div class="companion-avatar" style="width:32px;height:32px;font-size:14px;flex-shrink:0;">\uD83C\uDF3F</div><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  ci.appendChild(d); scrollBottom('companionChatArea');
+}
+
+function companionAppendResponse(text, audioB64) {
+  document.getElementById('companionLoading')?.remove();
+  const ci  = document.getElementById('companionChatInner');
+  const msg = document.createElement('div'); msg.className = 'msg-companion';
+  const row = document.createElement('div'); row.className = 'companion-row';
+  const av  = document.createElement('div'); av.className  = 'companion-avatar'; av.textContent = '\uD83C\uDF3F';
+  const tx  = document.createElement('div'); tx.className  = 'companion-text';   tx.textContent = text;
+  row.append(av, tx); msg.appendChild(row);
+  if (audioB64) {
+    const pw = document.createElement('div'); pw.style.paddingLeft = '48px';
+    pw.appendChild(createAudioPlayer(audioB64)); msg.appendChild(pw);
+  }
+  ci.appendChild(msg); scrollBottom('companionChatArea');
+}
+
+async function submitCompanion(audioB64arg, mimeArg) {
+  const input    = document.getElementById('companionInput');
+  const text     = input.value.trim();
+  const audioB64 = audioB64arg || null;
+  const hasAudio = !!audioB64;
+
+  if (!text && !hasAudio) return;
+
+  const voice = document.getElementById('companionVoice').value;
+  const speed = document.getElementById('companionSpeed').value;
+
+  companionAppendUser(text, hasAudio);
+  input.value = ''; input.style.height = 'auto';
+  input.placeholder = 'Tell me what\u2019s on your mind\u2026';
+  input.style.borderColor = '';
+
+  document.getElementById('companionSendBtn').disabled = true;
+  companionAppendLoading();
+
+  try {
+    const res = await fetch(`${API_BASE()}/companion`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text:        text || '(voice message)',
+        history:     companionHistory.slice(),
+        voice, speed,
+        feeling:     currentFeeling,
+        audio_input: audioB64,
+        audio_mime:  mimeArg || 'audio/webm'
+      })
+    });
+    if (!res.ok) throw new Error(`Server ${res.status}`);
+    const data = await res.json();
+    companionHistory.push(
+      { role: 'user',      content: text || '[voice]' },
+      { role: 'assistant', content: data.reply }
+    );
+    companionAppendResponse(data.reply, data.audio);
+  } catch(err) {
+    document.getElementById('companionLoading')?.remove();
+    showToast('Error: ' + err.message);
+  } finally {
+    document.getElementById('companionSendBtn').disabled = false;
+    input.focus();
+  }
+}
+</script>
+</body>
+</html>
