@@ -246,6 +246,14 @@ header {
 .companion-panel .send-btn { background: var(--sage); }
 
 .input-meta { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text-muted); }
+.lang-toggle {
+  background: none; border: 0.5px solid var(--border); border-radius: 8px;
+  color: var(--text-dim); font-size: 13px; font-family: 'Crimson Pro', serif;
+  padding: 3px 10px; cursor: pointer; transition: all 0.2s;
+}
+.lang-toggle:hover { border-color: var(--amber-dim); color: var(--text); }
+.lang-toggle.active { border-color: var(--amber); color: var(--amber); background: var(--amber-glow); }
+
 .voice-select, .speed-select {
   background: transparent; border: 0.5px solid var(--border); border-radius: 8px;
   color: var(--text-dim); font-size: 13px; font-family: 'Crimson Pro', serif;
@@ -381,14 +389,19 @@ header {
         </button>
       </div>
       <div class="input-meta">
+        <span>Language:</span>
+        <button class="lang-toggle active" id="langHindi" onclick="setLanguage('hindi')">हिंदी</button>
+        <button class="lang-toggle" id="langEnglish" onclick="setLanguage('english')">English</button>
         <span>Voice:</span>
         <select class="voice-select" id="storyVoice">
+          <option value="hi-IN-MadhurNeural">Madhur (Hindi)</option>
+          <option value="hi-IN-SwaraNeural">Swara (Hindi)</option>
+          <option value="en-IN-NeerjaNeural">Neerja (IN)</option>
           <option value="en-US-GuyNeural">Guy (US)</option>
           <option value="en-US-JennyNeural">Jenny (US)</option>
           <option value="en-GB-RyanNeural">Ryan (UK)</option>
           <option value="en-GB-SoniaNeural">Sonia (UK)</option>
           <option value="en-AU-NatashaNeural">Natasha (AU)</option>
-          <option value="en-IN-NeerjaNeural">Neerja (IN)</option>
         </select>
         <span>Speed:</span>
         <select class="speed-select" id="storySpeed">
@@ -437,8 +450,13 @@ header {
         </button>
       </div>
       <div class="input-meta">
+        <span>Language:</span>
+        <button class="lang-toggle active" id="companionLangHindi" onclick="setLanguage('hindi')">हिंदी</button>
+        <button class="lang-toggle" id="companionLangEnglish" onclick="setLanguage('english')">English</button>
         <span>Voice:</span>
         <select class="voice-select" id="companionVoice">
+          <option value="hi-IN-SwaraNeural">Swara (Hindi)</option>
+          <option value="hi-IN-MadhurNeural">Madhur (Hindi)</option>
           <option value="en-US-JennyNeural">Jenny (US)</option>
           <option value="en-GB-SoniaNeural">Sonia (UK)</option>
           <option value="en-AU-NatashaNeural">Natasha (AU)</option>
@@ -476,6 +494,7 @@ const API_BASE = () => document.getElementById('apiUrl').value.replace(/\/$/, ''
 let storyHistory    = [];
 let companionHistory = [];
 let currentMood    = 'adventure';
+let currentLanguage = 'hindi';
 let currentFeeling = 'open';
 let activeAudio    = null;
 let activeTab      = 'story';
@@ -503,6 +522,18 @@ document.querySelectorAll('.mood-chip').forEach(chip => {
     currentMood = chip.dataset.mood;
   });
 });
+
+// ── LANGUAGE TOGGLE ──
+function setLanguage(lang) {
+  currentLanguage = lang;
+  document.getElementById('langHindi').classList.toggle('active', lang === 'hindi');
+  document.getElementById('langEnglish').classList.toggle('active', lang === 'english');
+  document.getElementById('companionLangHindi').classList.toggle('active', lang === 'hindi');
+  document.getElementById('companionLangEnglish').classList.toggle('active', lang === 'english');
+  document.getElementById('storyVoice').value = lang === 'hindi' ? 'hi-IN-MadhurNeural' : 'en-US-GuyNeural';
+  document.getElementById('companionVoice').value = lang === 'hindi' ? 'hi-IN-SwaraNeural' : 'en-US-JennyNeural';
+}
+
 document.querySelectorAll('.feeling-chip').forEach(chip => {
   chip.addEventListener('click', () => {
     document.querySelectorAll('.feeling-chip').forEach(c => c.classList.remove('active'));
@@ -548,8 +579,8 @@ document.getElementById('storyInput').addEventListener('input',     function(){ 
 document.getElementById('companionInput').addEventListener('input', function(){ autoResize(this); });
 document.getElementById('storyInput').addEventListener('keydown',     e => { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submitStory();}});
 document.getElementById('companionInput').addEventListener('keydown', e => { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submitCompanion();}});
-document.getElementById('storySendBtn').addEventListener('click',     submitStory);
-document.getElementById('companionSendBtn').addEventListener('click', submitCompanion);
+document.getElementById('storySendBtn').addEventListener('click',     () => submitStory());
+document.getElementById('companionSendBtn').addEventListener('click', () => submitCompanion());
 
 // ── TOAST ──
 function showToast(msg) {
@@ -780,6 +811,7 @@ async function submitStory(audioB64arg, mimeArg) {
         history:     storyHistory.slice(),
         voice, speed,
         mood:        currentMood,
+        language:    currentLanguage,
         audio_input: audioB64,
         audio_mime:  mimeArg || 'audio/webm'
       })
@@ -865,6 +897,7 @@ async function submitCompanion(audioB64arg, mimeArg) {
         history:     companionHistory.slice(),
         voice, speed,
         feeling:     currentFeeling,
+        language:    currentLanguage,
         audio_input: audioB64,
         audio_mime:  mimeArg || 'audio/webm'
       })
